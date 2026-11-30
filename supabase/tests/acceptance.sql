@@ -73,8 +73,10 @@ select t.eq('voiture : routine quotidienne à 1 pas', (select category || points
 select t.eq('dispute à 3 pas', (select points from zoralia.missions where title = 'Gérer une dispute calmement' and family_id = (select v from ctx where k='famA')), 3);
 select t.eq('terminer mes missions à 2 pas', (select points from zoralia.missions where title = 'Je termine mes missions' and family_id = (select v from ctx where k='famA')), 2);
 select t.eq('devoirs : routine de la semaine à 3 pas', (select category || points from zoralia.missions where title like 'Je fais mes devoirs%' and family_id = (select v from ctx where k='famA')), 'weekly3');
+select t.eq('horaires : routine du matin à 1 pas', (select period || points from zoralia.missions where title = 'Je respecte les horaires' and family_id = (select v from ctx where k='famA')), 'morning1');
+select t.eq('plus de « J''ai un bon comportement » dans la journée', (select count(*) from zoralia.missions where title = 'J''ai un bon comportement' and family_id = (select v from ctx where k='famA')), 0::bigint);
 select t.eq('trois routines de la semaine (5 / 5 / 3)', (select string_agg(points::text, ',' order by sort_order) from zoralia.missions where category = 'weekly' and family_id = (select v from ctx where k='famA')), '5,5,3');
-select t.eq('matin / journée / soir', (select string_agg(period || ':' || n, ' ' order by period) from (select period, count(*) n from zoralia.missions where category = 'daily' and family_id = (select v from ctx where k='famA') group by period) x), 'day:11 evening:7 morning:2');
+select t.eq('matin / journée / soir', (select string_agg(period || ':' || n, ' ' order by period) from (select period, count(*) n from zoralia.missions where category = 'daily' and family_id = (select v from ctx where k='famA') group by period) x), 'day:10 evening:7 morning:3');
 select t.eq('semis idempotent', (select count(*) from zoralia.missions where family_id = (select v from ctx where k='famA')), 28::bigint);
 
 select t.login('bbbbbbbb-0000-0000-0000-000000000002');
@@ -331,8 +333,9 @@ create temp table ts as select steps, balance from zoralia.child_wallet_summary 
 select zoralia_private.perform_scratch((select v from ctx where k='zoe'), '2020-01-05', array['steps2','lose','pep1','pep2','steps1','chest2'], 0);
 select zoralia_private.perform_scratch((select v from ctx where k='zoe'), '2020-01-12', array['steps2','lose','pep1','pep2','steps1','chest2'], 2);
 select zoralia_private.perform_scratch((select v from ctx where k='zoe'), '2020-01-19', array['steps2','lose','pep1','pep2','steps1','chest2'], 5);
-select t.eq('+2 pas notés « jeu à gratter »', (select amount from zoralia.step_transactions where child_id = (select v from ctx where k='zoe') and type = 'scratch_steps' and description = 'Jeu à gratter' order by created_at limit 1), 2);
-select t.eq('+1 pépite notée « jeu à gratter »', (select sum(amount)::int from zoralia.points_transactions where child_id = (select v from ctx where k='zoe') and type = 'scratch_bonus'), 1);
+-- on ne regarde que ces cartes imposées : celle jouée plus haut au hasard a pu rapporter n'importe quoi
+select t.eq('+2 pas notés « jeu à gratter »', (select s.amount from zoralia.step_transactions s join zoralia.scratch_cards c on c.id = s.reference_id where c.child_id = (select v from ctx where k='zoe') and c.week_end = '2020-01-05' and s.type = 'scratch_steps' and s.description = 'Jeu à gratter'), 2);
+select t.eq('+1 pépite notée « jeu à gratter »', (select p.amount from zoralia.points_transactions p join zoralia.scratch_cards c on c.id = p.reference_id where c.child_id = (select v from ctx where k='zoe') and c.week_end = '2020-01-12' and p.type = 'scratch_bonus'), 1);
 select t.eq('+2 dans le coffre famille', (select current_points from zoralia.family_treasures where family_id = (select v from ctx where k='famA')), 2);
 select t.eq('chaque gain a 1 chance sur 6 (6000 cartes)', (select bool_and(c between 800 and 1200) and count(*) = 6 from (
   select f, count(*) c from (select (select array_agg(zoralia_private.dice_face(n) order by random()) from generate_series(0, 5) n where g > 0) [3] as f from generate_series(1, 6000) g) x group by f) y), true);

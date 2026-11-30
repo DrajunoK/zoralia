@@ -33,8 +33,8 @@ const rows: Record<string, unknown[]> = {
   ],
   child_wallet_summary: [{ child_id: LEA, family_id: FAMILY, balance: 14, steps: 62 }, { child_id: TOM, family_id: FAMILY, balance: 5, steps: 62 }, { child_id: MIA, family_id: FAMILY, balance: 30, steps: 205 }],
   missions: [
-    mission(17, 'Je me prépare sans conflit', 'daily', 1, '😊', 'morning'), mission(18, 'Je réussis mon matin', 'daily', 1, '🌅', 'morning'),
-    mission(19, 'J’ai un bon comportement', 'daily', 1, '😇', 'day'), mission(1, 'Mettre la table', 'daily', 1, '🍽️', 'day'),
+    mission(17, 'Je me prépare sans conflit', 'daily', 1, '😊', 'morning'), mission(18, 'Je réussis mon matin', 'daily', 1, '🌅', 'morning'), mission(22, 'Je respecte les horaires', 'daily', 1, '⏰', 'morning'),
+    mission(1, 'Mettre la table', 'daily', 1, '🍽️', 'day'),
     mission(2, 'Ranger ma chambre', 'daily', 1, '🧸', 'day'), mission(3, 'Je mange correctement', 'daily', 1, '🍴', 'day', 'Avec ma fourchette et mon couteau, et je ne me lève pas de table.'),
     mission(9, 'Je me lave les mains', 'daily', 1, '🧼', 'day', 'Avant de manger, après les toilettes, en rentrant de l’école…'), mission(5, 'Pendre mon manteau', 'daily', 1, '🧥', 'day'),
     mission(4, 'Je me brosse les dents', 'daily', 1, '🪥', 'evening'), mission(8, 'Je mets mon pyjama', 'daily', 1, '👘', 'evening'),
