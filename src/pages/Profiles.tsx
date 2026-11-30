@@ -29,25 +29,16 @@ function Title({ text }: { text: string }) {
   );
 }
 
-/** Les cinq univers en îles flottantes : en toucher une la fait sauter et donne son nom. */
+/** Les cinq univers en îles flottantes : un simple décor, sans interaction. */
 function Isles() {
-  const [picked, setPicked] = useState<{ slug: string; hop: number } | null>(null);
-  const shown = picked ? themeBySlug(picked.slug) : null;
   return (
-    <section className="isles" aria-label="Les cinq univers">
-      <div className="isle-row">
-        {THEMES.map((u, i) => (
-          <button key={u.slug} type="button" className="isle" style={{ '--n': i } as CSSProperties} aria-label={u.name} aria-pressed={picked?.slug === u.slug}
-            onClick={() => setPicked((p) => ({ slug: u.slug, hop: (p?.hop ?? 0) + 1 }))}>
-            {/* la clé relance le saut à chaque toucher */}
-            <span key={picked?.slug === u.slug ? picked.hop : 0} className={`isle-body ${picked?.slug === u.slug ? 'hop' : ''}`}>
-              <span className="isle-top"><WorldScene slug={u.slug} /></span><span className="isle-rock" />
-            </span>
-          </button>
-        ))}
-      </div>
-      <p className="isle-name" role="status">{shown ? <><b>{shown.heroEmoji} {shown.name}</b><span>{shown.tagline}</span></> : <b>Cinq univers à explorer</b>}</p>
-    </section>
+    <div className="isles" aria-hidden="true">
+      {THEMES.map((u, i) => (
+        <span key={u.slug} className="isle" style={{ '--n': i } as CSSProperties}>
+          <span className="isle-top"><WorldScene slug={u.slug} /></span><span className="isle-rock" />
+        </span>
+      ))}
+    </div>
   );
 }
 
