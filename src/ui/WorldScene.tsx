@@ -166,11 +166,11 @@ const SCENES: Record<string, (p: { id: string }) => ReactNode> = {
   aventuriers: Aventuriers, princesses: Princesses, pirates: Pirates, espace: Espace, dinosaures: Dinosaures,
 };
 
-export default function WorldScene({ slug }: { slug: string }) {
+export default function WorldScene({ slug, align = 'xMidYMax' }: { slug: string; align?: 'xMidYMax' | 'xMidYMid' }) {
   const id = `sky${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const Scene = SCENES[slug] ?? Aventuriers;
   return (
-    <svg className="world-scene" viewBox="0 0 300 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <svg className="world-scene" viewBox="0 0 300 320" preserveAspectRatio={`${align} slice`} aria-hidden="true" focusable="false">
       <Scene id={id} />
     </svg>
   );

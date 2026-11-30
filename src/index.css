@@ -104,9 +104,6 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 .bottomnav a { flex: 1; display: grid; justify-items: center; padding: 6px 2px; min-height: 56px; border-radius: 22px; text-decoration: none; color: var(--ink); font-size: .72rem; font-weight: 700; transition: background .2s; }
 .bottomnav a span { font-size: 1.5rem; transition: transform .2s; }
 .bottomnav a.on { background: color-mix(in srgb, var(--primary) 24%, #fff); } .bottomnav a.on span { transform: translateY(-2px) scale(1.12); }
-.tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
-.tile { flex: 1 1 calc(50% - 12px); min-width: 130px; display: grid; justify-items: center; gap: 4px; padding: 16px 8px; border-radius: 26px; color: #fff; font-weight: 700; text-decoration: none; background: var(--t, var(--second)); box-shadow: 0 10px 22px color-mix(in srgb, var(--t, var(--second)) 35%, transparent); text-shadow: 0 1px 3px rgba(0,0,0,.25); }
-.tile .ic { font-size: 2.2rem; }
 
 /* missions, carte, boutique, trésor, dé, badges */
 .segmented { display: flex; gap: 8px; margin: 10px 0; } .segmented button { flex: 1; min-height: 46px; border-radius: 99px; border: 0; background: #fff; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; box-shadow: var(--shadow-s); }
@@ -306,8 +303,6 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 
 /* barre de la carte (un petit début reste visible) et barre du coffre, plus fine, en or */
 .gauge i { min-width: 8px; }
-.chest-line { margin-top: 10px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--sky2) 25%, #fff); } .chest-line p { margin: 0; }
-.chest-line .gauge { height: 10px; margin: 6px 0 2px; } .chest-line .gauge i { background: linear-gradient(90deg, #ffe27a, #ffb11f); }
 
 /* vidéo « comment ça marche ? » */
 .video-backdrop { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 12px; background: rgba(20, 14, 34, .82); backdrop-filter: blur(4px); animation: toastin .2s; }
@@ -326,18 +321,6 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 @media (min-width: 560px) { .faces6 { grid-template-columns: repeat(6, 1fr); } }
 .list > li.dice-row { background: color-mix(in srgb, var(--primary) 12%, #fff); border-radius: 14px; padding-left: 8px; padding-right: 8px; }
 
-/* bannière du dé (accueil enfant) */
-.dice-banner { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 22px; margin-bottom: 14px; text-decoration: none; color: var(--ink); background: color-mix(in srgb, var(--primary) 10%, #fff); border: 3px solid color-mix(in srgb, var(--primary) 35%, #fff); }
-.dice-banner > div { flex: 1; min-width: 0; display: grid; gap: 4px; } .dice-banner small { color: color-mix(in srgb, var(--ink) 70%, #fff); }
-.db-die { font-size: 2.6rem; line-height: 1; }
-.dice-banner.done { opacity: .75; }
-.dice-banner.ready { background: linear-gradient(135deg, #ffd23f, #ff8fb1); border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); animation: dice-pulse 1.4s ease-in-out infinite; }
-.dice-banner.ready strong { font-size: 1.2rem; } .dice-banner.ready small { color: var(--ink); }
-.dice-banner.ready .db-die { animation: dice-wiggle 1.4s ease-in-out infinite; font-size: 3rem; }
-.db-go { background: var(--ink); color: #fff; font-weight: 800; padding: 8px 14px; border-radius: 999px; }
-@keyframes dice-pulse { 50% { transform: scale(1.025); } }
-@keyframes dice-wiggle { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
-@media (prefers-reduced-motion: reduce) { .dice-banner.ready, .dice-banner.ready .db-die { animation: none; } }
 
 /* univers par enfant */
 .welcome-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -368,8 +351,6 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 .center { text-align: center; }
 
 /* jeu à gratter */
-.dice-banner.scratch { background: #eef4ff; border-color: #a9cdf3; }
-.dice-banner.scratch.ready { background: linear-gradient(135deg, #8fd3ff, #c4a6ff); border-color: var(--ink); }
 .scratch-hint { text-align: center; font-weight: 700; font-size: 1.15rem; }
 .scratch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: 0 auto 10px; }
 .scratch-cell { position: relative; aspect-ratio: 6 / 5; display: grid; place-items: center; border-radius: 18px; border: 4px solid var(--ink); background: #fff; overflow: hidden; font: inherit; font-size: 2.4rem; font-weight: 800; color: var(--ink); }
@@ -486,3 +467,33 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
   .portal-plate { gap: 1px; padding: 6px 6px 8px; } .portal-world { min-height: 1.4em; }
   .isles { margin: 16px 0 18px; } .isle { flex-basis: clamp(66px, 11vh, 104px); } .isle-rock { height: 2.4vh; margin-top: -1vh; }
 }
+
+/* accueil de l'enfant : petites portes en arche (jeux, carte, badges), dans l'esprit de l'accueil famille */
+.play-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; max-width: 520px; margin: 0 auto 20px; padding: 0 5px; }
+.play-grid:empty { display: none; }
+.play-grid > :only-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
+.play { display: flex; flex-direction: column; min-width: 0; color: var(--ink); text-align: center; text-decoration: none; animation: home-pop .6s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--n) * .1s); }
+.play-arch { position: relative; display: block; aspect-ratio: 10 / 9; overflow: hidden; border: 5px solid #fff; border-radius: 999px 999px 24px 24px; box-shadow: 0 0 0 4px var(--accent); transform: translateZ(0); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.play-arch > .world-scene { position: absolute; inset: 0; transition: transform .4s; }
+.play-arch .portal-avatar { bottom: 15%; } .play-arch .portal-avatar .avatar { box-shadow: 0 0 0 4px #fff inset, 0 0 0 3px var(--ink); }
+.play-plate { position: relative; flex: 1; display: grid; align-content: start; justify-items: center; gap: 3px; margin: -14px 6px 0; padding: 8px 10px 12px; border-radius: 20px; background: #fff; box-shadow: 0 6px 0 var(--accent), 0 12px 22px rgba(58,47,102,.16); }
+.play-plate strong { font-size: 1.2rem; line-height: 1.2; } .play-plate small { line-height: 1.3; color: color-mix(in srgb, var(--ink) 75%, #fff); }
+.play-plate .gauge { width: 100%; height: 10px; margin: 3px 0 0; } .play-plate .gauge i { background: var(--accent); } .play-plate .ico { width: 1.2em; height: 1.2em; vertical-align: -.25em; }
+.play-go { margin-top: 5px; padding: 6px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 700; box-shadow: 0 4px 0 var(--accent); animation: play-beat 1.1s ease-in-out infinite; }
+.play:hover .play-arch, .play:focus-visible .play-arch { transform: translateY(-6px) rotate(-1.2deg); }
+.play:hover .play-arch > .world-scene { transform: scale(1.08); }
+.play:active .play-arch { transform: scale(.96); }
+.play.ready .play-arch { animation: play-beat 1.1s ease-in-out infinite; }
+.play.rest .play-arch > .world-scene { filter: saturate(.55); }
+.play.rest .play-arch [class^="ws-"] { animation-duration: 8s; }
+@media (max-width: 480px) { .play-plate { margin-inline: 2px; padding-inline: 6px; } .play-plate strong { font-size: 1.05rem; } .play-plate small { font-size: .8rem; } .play-arch .portal-avatar .avatar { zoom: .75; } }
+.ws-spin { animation: home-turn 14s linear infinite; }
+.ws-roll { animation: ws-roll 1.6s ease-in-out infinite; }
+.ws-wiggle { animation: ws-wiggle 1.4s ease-in-out infinite; }
+.ws-scrub { animation: ws-scrub .9s ease-in-out infinite alternate; }
+.ws-medal { animation: ws-sway 2.2s ease-in-out infinite alternate; transform-origin: 50% 0 !important; }
+@keyframes ws-roll { 0%, 100% { transform: translateY(6px) rotate(0) scale(1.06, .94); } 40% { transform: translateY(-22px) rotate(-16deg); } 60% { transform: translateY(-16px) rotate(14deg); } }
+@keyframes ws-wiggle { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) scale(1.05); } }
+@keyframes ws-scrub { from { transform: translate(-22px, -8px) rotate(-20deg); } to { transform: translate(8px, 6px) rotate(20deg); } }
+@keyframes play-beat { 50% { transform: scale(1.05); } }
+

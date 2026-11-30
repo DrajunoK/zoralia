@@ -9,7 +9,7 @@ import { useToast } from '../../state/toast';
 import DiceFace from '../../ui/DiceFace';
 import ScratchCover from '../../ui/ScratchCover';
 import { Card, Empty, formatDate, Gauge } from '../../ui/kit';
-import { useScratchState } from './ScratchBanner';
+import { useScratchState } from './useScratchState';
 
 export default function Scratch() {
   const { family } = useFamilyCtx();
