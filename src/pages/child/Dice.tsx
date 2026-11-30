@@ -6,7 +6,9 @@ import type { DiceRoll } from '../../lib/types';
 import { useChild } from '../../state/child';
 import { useAction, useDiceRolls, useFamilyCtx } from '../../state/family';
 import DiceFace from '../../ui/DiceFace';
+import { DiceArt } from '../../ui/GameArt';
 import { Card, Empty, formatDate, Gauge } from '../../ui/kit';
+import PageTitle from '../../ui/PageTitle';
 
 type Result = { result_key: DiceRoll['result_key']; result_payload: DiceRoll['result_payload'] };
 
@@ -19,7 +21,7 @@ export default function Dice() {
   const [rolling, setRolling] = useState(false);
   const roll = useAction(api.rollDice);
   if (!child) return null;
-  if (!settings.dice_enabled) return <><h1>🎲 Dé du destin</h1><Empty>Le dé est désactivé dans ton foyer.</Empty></>;
+  if (!settings.dice_enabled) return <><PageTitle icon="🎲">Dé du destin</PageTitle><Empty>Le dé est désactivé dans ton foyer.</Empty></>;
 
   async function go() {
     setRolling(true);
@@ -33,9 +35,9 @@ export default function Dice() {
   const shown = result && !rolling ? effectOf(result.result_key, result.result_payload as RollPayload) : null;
   return (
     <>
-      <h1>🎲 Dé du destin</h1>
+      <PageTitle icon="🎲">Dé du destin</PageTitle>
       <Card>
-        <div className={`die ${rolling ? 'rolling' : ''}`}>{shown ? <DiceFace unit={shown.unit} amount={shown.amount} big /> : <span aria-hidden>🎲</span>}</div>
+        <div className={`die ${rolling ? 'rolling' : ''}`}>{shown ? <DiceFace unit={shown.unit} amount={shown.amount} big /> : <span className="die-art"><DiceArt ready={rolling || !!s?.eligible} /></span>}</div>
         {shown && <p className="result" role="status">{shown.message}</p>}
         {s && (
           <>

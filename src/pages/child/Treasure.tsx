@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { api } from '../../lib/api';
 import { useChild } from '../../state/child';
 import { useAction, useChildren, useFamilyCtx, useTreasure } from '../../state/family';
-import { Card, Coins, Empty, Gauge } from '../../ui/kit';
+import { Card, Coins, Empty, Gauge, Nugget } from '../../ui/kit';
+import TreasureChest from '../../ui/TreasureChest';
+import PageTitle from '../../ui/PageTitle';
 import { useQuery } from '@tanstack/react-query';
 
 export default function Treasure() {
@@ -15,7 +17,7 @@ export default function Treasure() {
   const contribute = useAction(api.contribute, 'Merci ! Le coffre se remplit 🏆');
   const [amount, setAmount] = useState(1);
   if (!child) return null;
-  if (!settings.treasure_enabled || !t || t.status === 'archived') return <><h1>🏆 Trésor commun</h1><Empty>Pas de trésor en cours.</Empty></>;
+  if (!settings.treasure_enabled || !t || t.status === 'archived') return <><PageTitle icon="🏆">Trésor commun</PageTitle><Empty>Pas de trésor en cours.</Empty></>;
 
   const remaining = t.target_points - t.current_points;
   const max = Math.max(0, Math.min(balance, remaining));
@@ -23,8 +25,12 @@ export default function Treasure() {
 
   return (
     <>
-      <h1>🏆 Trésor commun</h1>
-      <Card title={t.title}>
+      <PageTitle icon="🏆">Trésor commun</PageTitle>
+      <Card title={t.title} className="treasure-card">
+        <div className={`big-chest ${t.status === 'active' ? '' : 'full'}`}>
+          <TreasureChest open={t.status !== 'active'} next uid="tresor" />
+          {Array.from({ length: 7 }, (_, i) => <span key={i} className="falling" style={{ '--n': i } as React.CSSProperties}><Nugget /></span>)}
+        </div>
         <Gauge value={t.current_points} max={t.target_points} label="Trésor" />
         <p><b>{t.current_points}</b> / {t.target_points} pépites</p>
         <p className="muted">Quand le coffre est plein : {t.reward_description || 'une grosse récompense pour toute la famille !'}</p>

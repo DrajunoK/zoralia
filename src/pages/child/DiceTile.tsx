@@ -21,7 +21,7 @@ export default function DiceTile() {
   if (!child || !settings.dice_enabled || !s) return null;
   const ready = !s.rolled && s.eligible;
   return (
-    <PlayTile to="de" n={0} accent="#ff5f8f" title="Dé du destin" art={<DiceArt ready={ready} />} state={ready ? 'ready' : s.rolled ? 'rest' : undefined} cta="Lancer !">
+    <PlayTile to="de" n={0} accent="#ff5f8f" colors={['#ff7fae', '#ffb48f']} title="Dé du destin" art={<DiceArt ready={ready} />} state={ready ? 'ready' : s.rolled ? 'rest' : undefined} cta="Lancer !">
       {ready ? <small>Ton dé du jour est prêt !</small>
         : s.rolled ? <small>Déjà lancé. Reviens demain !</small>
         : (

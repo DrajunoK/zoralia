@@ -1,21 +1,20 @@
 import { chestSegment, MAP_CELLS } from '../../lib/game';
 import { useChild } from '../../state/child';
 import { useFamilyCtx } from '../../state/family';
-import { Avatar, Gauge, Nugget } from '../../ui/kit';
+import { Gauge, Nugget } from '../../ui/kit';
+import MapArt from '../../ui/MapArt';
 import PlayTile from '../../ui/PlayTile';
-import WorldScene from '../../ui/WorldScene';
 
-/** Tuile de la carte : l'univers de l'enfant, sa case et la distance jusqu'au prochain coffre. */
+/** Tuile de la carte : la route dans l'univers de l'enfant, sa case et la distance jusqu'au prochain coffre. */
 export default function MapTile() {
   const { theme } = useFamilyCtx();
   const { child, steps, cell, territory, chest } = useChild();
   if (!child) return null;
   const segment = chestSegment(steps);
   return (
-    <PlayTile to="carte" n={2} accent={theme.accent} title="Ma carte"
-      art={<><WorldScene slug={theme.slug} align="xMidYMid" /><span className="portal-avatar"><Avatar avatar={child.avatar_key} color={child.color_key} size={54} /></span></>}>
-      <small>Case <b>{cell}</b> sur {MAP_CELLS}</small>
-      <small>{theme.territories[territory]}</small>
+    <PlayTile to="carte" n={2} accent={theme.accent} colors={[theme.sky[0], theme.ground]} title="Ma carte"
+      art={<MapArt slug={theme.slug} territory={territory} avatar={child.avatar_key} color={child.color_key} progress={segment ? segment.done / segment.size : 1} />}>
+      <small>Case <b>{cell}</b> sur {MAP_CELLS}, {theme.territories[territory]}</small>
       {chest && segment ? (
         <>
           <small>Coffre dans <b>{chest.missing} pas</b> : +{chest.value} <Nugget /></small>

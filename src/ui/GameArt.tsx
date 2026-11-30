@@ -1,24 +1,22 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
-// Les dessins animés des tuiles de jeu (viewBox 200 × 180, un peu d'air en haut pour le dôme de l'arche). Ils partagent les mouvements des décors d'univers (classes ws-*).
+// Les dessins animés des tuiles de jeu. Ils partagent les mouvements des décors d'univers (classes ws-*).
 
 const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
 const STAR = 'M0-9 2.6-2.6 9 0 2.6 2.6 0 9-2.6 2.6-9 0-2.6-2.6Z';
 
-function Frame({ from, to, rays, children }: { from: string; to: string; rays: boolean; children: ReactNode }) {
-  const id = `art${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+/** Le fond est peint par la tuile (CSS) ; le dessin reste entier, centré, et les rayons débordent jusqu'aux bords. */
+function Frame({ rays, children }: { rays: boolean; children: ReactNode }) {
   return (
-    <svg className="world-scene" viewBox="0 -20 200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={from} /><stop offset="1" stopColor={to} /></linearGradient></defs>
-      <rect y="-20" width="200" height="180" fill={`url(#${id})`} />
+    <svg className="world-scene game-art" viewBox="0 -10 200 158" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       {rays && (
-        <g transform="translate(100 82)"><g className="ws-spin">
-          {Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0-17-150h34Z" fill="#fff" opacity=".28" transform={`rotate(${i * 30})`} />)}
-          <circle r="150" fill="none" />
+        <g transform="translate(100 74)"><g className="ws-spin">
+          {Array.from({ length: 14 }, (_, i) => <path key={i} d="M0 0-34-330h68Z" fill="#fff" opacity=".24" transform={`rotate(${i * (360 / 14)})`} />)}
+          <circle r="330" fill="none" />
         </g></g>
       )}
       {children}
-      {[[26, 34, 0], [172, 40, -0.6], [160, 112, -1.1], [36, 108, -1.6], [128, 22, -0.9]].map(([x, y, d], i) => (
+      {[[-30, 30, 0], [14, 88, -0.4], [34, 20, -0.9], [170, 28, -0.6], [214, 92, -1.2], [236, 36, -0.2], [160, 124, -1.5], [44, 126, -1.1]].map(([x, y, d], i) => (
         <g key={i} transform={`translate(${x} ${y})`}><path className="ws-twinkle" style={delay(d)} d={STAR} fill={i % 2 ? '#ffe45c' : '#fff'} /></g>
       ))}
     </svg>
@@ -29,7 +27,7 @@ const Pip = ({ x, y, rx = 6, ry = 6 }: { x: number; y: number; rx?: number; ry?:
 
 export function DiceArt({ ready }: { ready: boolean }) {
   return (
-    <Frame from="#ff8fb8" to="#ffd1a3" rays={ready}>
+    <Frame rays={ready}>
       <ellipse cx="100" cy="132" rx="44" ry="8" fill="#7a2f5a" opacity=".25" />
       <g transform="translate(100 82)"><g className={ready ? 'ws-roll' : 'ws-bob'}>
         <g stroke="#3a2f66" strokeWidth="3.5" strokeLinejoin="round">
@@ -47,7 +45,7 @@ export function DiceArt({ ready }: { ready: boolean }) {
 
 export function ScratchArt({ ready }: { ready: boolean }) {
   return (
-    <Frame from="#8fb4ff" to="#d9b8ff" rays={ready}>
+    <Frame rays={ready}>
       <g transform="translate(100 80)"><g className={ready ? 'ws-wiggle' : 'ws-bob'}>
         <rect x="-66" y="-48" width="132" height="96" rx="14" fill="#ffe45c" stroke="#3a2f66" strokeWidth="3.5" />
         <path d="M-66-26H66" stroke="#3a2f66" strokeWidth="2.5" strokeDasharray="5 6" />
@@ -68,7 +66,7 @@ export function ScratchArt({ ready }: { ready: boolean }) {
 
 export function BadgeArt() {
   return (
-    <Frame from="#ffcb52" to="#fff0b0" rays>
+    <Frame rays>
       <g transform="translate(100 18)"><g className="ws-medal">
         <path d="M-34-22h26L10 46-10 54Z" fill="#ff5f6d" stroke="#3a2f66" strokeWidth="3" strokeLinejoin="round" />
         <path d="M34-22H8L-10 46l20 8Z" fill="#5a9bff" stroke="#3a2f66" strokeWidth="3" strokeLinejoin="round" />

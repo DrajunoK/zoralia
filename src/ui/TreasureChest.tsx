@@ -8,10 +8,10 @@ export default function TreasureChest({ open, next, uid }: Props) {
   return (
     <svg className={`chest-svg ${open ? 'is-open' : 'is-closed'} ${next ? 'is-next' : ''}`} viewBox="0 0 120 112" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={g('wood')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9742a" /><stop offset="1" stop-color="#8a4a14" /></linearGradient>
-        <linearGradient id={g('lid')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0903a" /><stop offset="1" stop-color="#b9651e" /></linearGradient>
-        <linearGradient id={g('gold')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6" /><stop offset=".5" stop-color="#ffc933" /><stop offset="1" stop-color="#e08a06" /></linearGradient>
-        <radialGradient id={g('glow')} cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95" /><stop offset="1" stop-color="#ffd24a" stop-opacity="0" /></radialGradient>
+        <linearGradient id={g('wood')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9742a" /><stop offset="1" stopColor="#8a4a14" /></linearGradient>
+        <linearGradient id={g('lid')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0903a" /><stop offset="1" stopColor="#b9651e" /></linearGradient>
+        <linearGradient id={g('gold')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3a6" /><stop offset=".5" stopColor="#ffc933" /><stop offset="1" stopColor="#e08a06" /></linearGradient>
+        <radialGradient id={g('glow')} cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff6b0" stopOpacity=".95" /><stop offset="1" stopColor="#ffd24a" stopOpacity="0" /></radialGradient>
       </defs>
 
       {open && <circle className="chest-glow" cx="60" cy="50" r="58" fill={`url(#${g('glow')})`} />}

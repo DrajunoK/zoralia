@@ -15,7 +15,7 @@ export default function ScratchTile() {
   // sans routine de la semaine et sans carte à gratter, rien à montrer
   if (!s.eligible && board.week(s.week_end).length === 0 && board.week(today).length === 0) return null;
   return (
-    <PlayTile to="gratter" n={1} accent="#7c5cf0" title="Jeu à gratter" art={<ScratchArt ready={s.eligible} />} state={s.eligible ? 'ready' : s.scratched ? 'rest' : undefined} cta="Gratter !">
+    <PlayTile to="gratter" n={1} accent="#7c5cf0" colors={['#7fa6ff', '#b79bff']} title="Jeu à gratter" art={<ScratchArt ready={s.eligible} />} state={s.eligible ? 'ready' : s.scratched ? 'rest' : undefined} cta="Gratter !">
       {s.eligible ? <small>Ta carte est prête !</small>
         : s.scratched ? <small>Déjà grattée. À la semaine prochaine !</small>
         : (

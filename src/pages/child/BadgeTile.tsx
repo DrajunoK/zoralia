@@ -16,7 +16,7 @@ export default function BadgeTile() {
   const got = statuses.filter((s) => s.got).length;
   const next = nextBadge(statuses);
   return (
-    <PlayTile to="badges" n={3} accent="#f2a60c" title="Mes badges" art={<BadgeArt />}>
+    <PlayTile to="badges" n={3} accent="#f2a60c" colors={['#ffbd2e', '#ffd978']} title="Mes badges" art={<BadgeArt />}>
       <small><b>{got}</b> sur {statuses.length} gagné{got > 1 ? 's' : ''}</small>
       {next ? (
         <>

@@ -7,8 +7,10 @@ import { useChild } from '../../state/child';
 import { useFamilyCtx, useScratchCards } from '../../state/family';
 import { useToast } from '../../state/toast';
 import DiceFace from '../../ui/DiceFace';
+import { ScratchArt } from '../../ui/GameArt';
 import ScratchCover from '../../ui/ScratchCover';
 import { Card, Empty, formatDate, Gauge } from '../../ui/kit';
+import PageTitle from '../../ui/PageTitle';
 import { useScratchState } from './useScratchState';
 
 export default function Scratch() {
@@ -33,8 +35,9 @@ export default function Scratch() {
 
   return (
     <>
-      <h1>🎟️ Jeu à gratter</h1>
+      <PageTitle icon="🎟️">Jeu à gratter</PageTitle>
       <Card>
+        {!playable && <div className="scratch-art"><ScratchArt ready={false} /></div>}
         {playable ? (
           <>
             <p className="scratch-hint" role="status">
