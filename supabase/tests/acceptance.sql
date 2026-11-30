@@ -63,8 +63,8 @@ select t.eq('nouveaux prix', (select string_agg(cost::text, ',' order by title c
 select t.eq('cinéma à 30 pépites', (select cost from zoralia.shop_rewards where title = 'Séance de cinéma' and family_id = (select v from ctx where k='famA')), 30);
 select t.eq('dessert et sortie retirés', (select count(*) from zoralia.shop_rewards where family_id = (select v from ctx where k='famA') and (title = 'Choisir le dessert' or title like 'Sortie choisie%')), 0::bigint);
 
--- Liste de départ : 22 missions, renommées « à la première personne », créées une seule fois
-select t.eq('26 missions de départ', (select count(*) from zoralia.missions where family_id = (select v from ctx where k='famA')), 26::bigint);
+-- Liste de départ : 28 missions, renommées « à la première personne », créées une seule fois
+select t.eq('28 missions de départ', (select count(*) from zoralia.missions where family_id = (select v from ctx where k='famA')), 28::bigint);
 select t.eq('mission renommée présente', (select count(*) from zoralia.missions where title = 'Ranger ma chambre' and family_id = (select v from ctx where k='famA')), 1::bigint);
 select t.eq('chaque mission de départ a son icône', (select count(*) from zoralia.missions where family_id = (select v from ctx where k='famA') and icon = '⭐'), 0::bigint);
 select t.eq('icône du pyjama', (select icon from zoralia.missions where title = 'Je mets mon pyjama' and family_id = (select v from ctx where k='famA')), '👘');
@@ -72,8 +72,10 @@ select zoralia_private.seed_starter_missions((select v from ctx where k='famA'),
 select t.eq('voiture : routine quotidienne à 1 pas', (select category || points from zoralia.missions where title like 'J''aide mes parents à sortir%' and family_id = (select v from ctx where k='famA')), 'daily1');
 select t.eq('dispute à 3 pas', (select points from zoralia.missions where title = 'Gérer une dispute calmement' and family_id = (select v from ctx where k='famA')), 3);
 select t.eq('terminer mes missions à 2 pas', (select points from zoralia.missions where title = 'Je termine mes missions' and family_id = (select v from ctx where k='famA')), 2);
-select t.eq('devoirs : défi héroïque à 2 pas', (select category || points from zoralia.missions where title like 'Je fais mes devoirs%' and family_id = (select v from ctx where k='famA')), 'heroic2');
-select t.eq('semis idempotent', (select count(*) from zoralia.missions where family_id = (select v from ctx where k='famA')), 26::bigint);
+select t.eq('devoirs : routine de la semaine à 3 pas', (select category || points from zoralia.missions where title like 'Je fais mes devoirs%' and family_id = (select v from ctx where k='famA')), 'weekly3');
+select t.eq('trois routines de la semaine (5 / 5 / 3)', (select string_agg(points::text, ',' order by sort_order) from zoralia.missions where category = 'weekly' and family_id = (select v from ctx where k='famA')), '5,5,3');
+select t.eq('matin / journée / soir', (select string_agg(period || ':' || n, ' ' order by period) from (select period, count(*) n from zoralia.missions where category = 'daily' and family_id = (select v from ctx where k='famA') group by period) x), 'day:11 evening:7 morning:2');
+select t.eq('semis idempotent', (select count(*) from zoralia.missions where family_id = (select v from ctx where k='famA')), 28::bigint);
 
 select t.login('bbbbbbbb-0000-0000-0000-000000000002');
 insert into ctx select 'famB', create_family('Famille B');
@@ -224,6 +226,121 @@ update family_treasures set current_points = (select v from tb), status = 'activ
 drop table tb;
 select t.login('aaaaaaaa-0000-0000-0000-000000000001');
 
+-- ───────────── Notes du parent, routines de la semaine, jeu à gratter ─────────────
+insert into children (family_id, display_name) select (select v from ctx where k='famA'), 'zoé';
+insert into ctx select 'zoe', id from children where display_name = 'zoé';
+select t.logout();
+create temp table tw as select zoralia_private.week_end(zoralia_private.local_today((select v from ctx where k='famA'))) as w,
+  (select current_points from zoralia.family_treasures where family_id = (select v from ctx where k='famA')) as pts,
+  (select status from zoralia.family_treasures where family_id = (select v from ctx where k='famA')) as st;
+grant all on tw to authenticated;
+insert into ctx select 'w_school', id from missions where title = 'Très bon travail à l''école' and family_id = (select v from ctx where k='famA');
+insert into ctx select 'w_home', id from missions where title like 'Très bon comportement%' and family_id = (select v from ctx where k='famA');
+insert into ctx select 'w_hw', id from missions where title like 'Je fais mes devoirs%' and family_id = (select v from ctx where k='famA');
+
+-- fenêtre hebdomadaire (dimanche 2026-12-06)
+select t.eq('vendredi 16 h 59 : fermé', zoralia_private.weekly_open('2026-12-06', '2026-12-04 16:59', false), false);
+select t.eq('vendredi 17 h : ouvert', zoralia_private.weekly_open('2026-12-06', '2026-12-04 17:00', false), true);
+select t.eq('dimanche soir : ouvert', zoralia_private.weekly_open('2026-12-06', '2026-12-06 22:00', false), true);
+select t.eq('lundi soir : rattrapage', zoralia_private.weekly_open('2026-12-06', '2026-12-07 23:59', false), true);
+select t.eq('mardi : fermé', zoralia_private.weekly_open('2026-12-06', '2026-12-08 00:00', false), false);
+select t.eq('correction 7 jours après', zoralia_private.weekly_open('2026-12-06', '2026-12-13 20:00', true), true);
+select t.eq('plus de correction ensuite', zoralia_private.weekly_open('2026-12-06', '2026-12-14 00:00', true), false);
+select t.eq('dimanche de la semaine', zoralia_private.week_end('2026-11-30') || ' ' || zoralia_private.week_end('2026-12-06'), '2026-12-06 2026-12-06');
+
+-- horloge figée au samedi 12 h de la semaine en cours (remise en place plus bas)
+create or replace function zoralia_private.local_now(p_family uuid) returns timestamp language sql stable as $$ select (select w from tw) - 1 + time '12:00' $$;
+grant execute on function zoralia_private.local_now(uuid) to authenticated;
+select t.login('aaaaaaaa-0000-0000-0000-000000000001');
+
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'approved');
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'approved');
+select t.eq('réussie : les pas une seule fois', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 1);
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'rejected');
+select t.eq('corrigée en ratée : les pas sont retirés', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 0);
+select t.eq('… par une ligne de correction', (select amount from step_transactions where child_id = (select v from ctx where k='zoe') and type = 'mission_correction'), -1);
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'approved');
+select t.eq('recorrigée en réussie', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 1);
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), null);
+select t.eq('note effacée : pas retirés', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 0);
+select t.eq('… et plus de note', (select count(*) from mission_occurrences where child_id = (select v from ctx where k='zoe')), 0::bigint);
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), null);
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 7 from tw), 'approved');
+select t.eq('rattrapage 6 jours en arrière', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 1);
+select t.fails(format($$select review_mission(%L, %L, %L, 'approved')$$, (select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 8 from tw)), 'outside_window');
+select t.fails(format($$select review_mission(%L, %L, %L, 'approved')$$, (select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w from tw)), 'outside_window');
+select t.fails(format($$select review_mission(%L, %L, %L, 'bof')$$, (select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw)), 'invalid_state');
+
+-- un coffre ouvert reste acquis après correction, et ne repaie pas
+select parent_adjust_steps((select v from ctx where k='zoe'), 8, 'test');
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'approved');
+select t.eq('coffre 1 ouvert à 10 pas', (select balance from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 5);
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'rejected');
+select t.eq('correction : 9 pas', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 9);
+select t.eq('coffre conservé', (select count(*) || '/' || sum(pepites) from chest_claims where child_id = (select v from ctx where k='zoe')), '1/5');
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'approved');
+select t.eq('coffre non repayé', (select balance from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 5);
+
+-- routines de la semaine
+select review_mission((select v from ctx where k='w_school'), (select v from ctx where k='zoe'), (select w - 1 from tw), 'approved');
+select t.eq('note rangée au dimanche', (select due_date = (select w from tw) and weekly from mission_occurrences where child_id = (select v from ctx where k='zoe') and mission_id = (select v from ctx where k='w_school')), true);
+select t.eq('+5 pas', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 15);
+select review_mission((select v from ctx where k='w_school'), (select v from ctx where k='zoe'), (select w from tw), 'approved');
+select t.eq('une seule note par semaine', (select steps from child_wallet_summary where child_id = (select v from ctx where k='zoe')), 15);
+select t.fails(format($$select claim_mission(%L, %L)$$, (select v from ctx where k='w_hw'), (select v from ctx where k='zoe')), 'not_available');
+select t.eq('1 routine réussie : pas de carte', (scratch_eligibility((select v from ctx where k='zoe')) ->> 'eligible')::boolean, false);
+select t.fails(format($$select play_scratch(%L, 0)$$, (select v from ctx where k='zoe')), 'not_eligible');
+select review_mission((select v from ctx where k='w_hw'), (select v from ctx where k='zoe'), (select w from tw), 'approved');
+select t.eq('2 routines : carte disponible', (scratch_eligibility((select v from ctx where k='zoe')) ->> 'eligible')::boolean, true);
+select t.eq('les routines de la semaine ne comptent pas pour le dé', (dice_eligibility((select v from ctx where k='zoe')) ->> 'progress')::int, 2);
+select t.fails(format($$select play_scratch(%L, 6)$$, (select v from ctx where k='zoe')), 'invalid_amount');
+create temp table tc as select play_scratch((select v from ctx where k='zoe'), 2) as r;
+select t.eq('6 cases, les 6 faces', (select count(distinct x) from tc, jsonb_array_elements_text(r -> 'cells') x), 6::bigint);
+select t.eq('le gain est celui de la case choisie', (select r ->> 'result_key' = r -> 'cells' ->> 2 from tc), true);
+select t.eq('carte enregistrée', (select count(*) from scratch_cards where child_id = (select v from ctx where k='zoe') and picked = 2), 1::bigint);
+select t.fails(format($$select play_scratch(%L, 1)$$, (select v from ctx where k='zoe')), 'already_scratched');
+select t.fails($$insert into scratch_cards (family_id, child_id, week_end, cells, picked, result_key) select family_id, id, current_date, array['lose','lose','lose','lose','lose','lose'], 0, 'lose' from children$$, 'permission denied');
+drop table tc;
+
+-- semaine précédente : bloquée pour les routines déplacées (pas de double gain à la mise en route)
+select t.logout();
+update zoralia.missions set starts_at = (select w - 6 from tw) where id = (select v from ctx where k='w_school');
+create or replace function zoralia_private.local_now(p_family uuid) returns timestamp language sql stable as $$ select (select w from tw) - 6 + time '10:00' $$;
+select t.login('aaaaaaaa-0000-0000-0000-000000000001');
+select t.fails(format($$select review_mission(%L, %L, %L, 'approved')$$, (select v from ctx where k='w_school'), (select v from ctx where k='zoe'), (select w - 7 from tw)), 'not_available');
+select t.fails(format($$select review_mission(%L, %L, %L, 'approved')$$, (select v from ctx where k='w_home'), (select v from ctx where k='zoe'), (select w from tw)), 'outside_window');
+
+-- ancienne demande de l'enfant, très vieille : le parent peut encore la trancher
+select t.logout();
+insert into zoralia.mission_occurrences (mission_id, child_id, due_date, status) select (select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 40 from tw), 'claimed';
+select t.login('aaaaaaaa-0000-0000-0000-000000000001');
+select review_mission((select v from ctx where k='m1'), (select v from ctx where k='zoe'), (select w - 40 from tw), 'approved');
+select t.eq('ancienne demande validée', (select status from mission_occurrences where child_id = (select v from ctx where k='zoe') and due_date = (select w - 40 from tw)), 'approved');
+select t.logout();
+select t.login('bbbbbbbb-0000-0000-0000-000000000002');
+select t.fails(format($$select review_mission(%L, %L, current_date, 'approved')$$, (select v from ctx where k='m1'), (select v from ctx where k='zoe')), 'forbidden');
+select t.fails(format($$select play_scratch(%L, 0)$$, (select v from ctx where k='zoe')), 'forbidden');
+select t.fails(format($$select scratch_eligibility(%L)$$, (select v from ctx where k='zoe')), 'forbidden');
+select t.eq('B ne voit pas les cartes de A', (select count(*) from scratch_cards), 0::bigint);
+select t.logout();
+
+-- gains du jeu à gratter (cases imposées)
+create or replace function zoralia_private.local_now(p_family uuid) returns timestamp language sql stable security definer set search_path = zoralia as $$ select now() at time zone timezone from zoralia.families where id = p_family $$;
+update zoralia.family_treasures set current_points = 0, status = 'active' where family_id = (select v from ctx where k='famA');
+create temp table ts as select steps, balance from zoralia.child_wallet_summary where child_id = (select v from ctx where k='zoe');
+select zoralia_private.perform_scratch((select v from ctx where k='zoe'), '2020-01-05', array['steps2','lose','pep1','pep2','steps1','chest2'], 0);
+select zoralia_private.perform_scratch((select v from ctx where k='zoe'), '2020-01-12', array['steps2','lose','pep1','pep2','steps1','chest2'], 2);
+select zoralia_private.perform_scratch((select v from ctx where k='zoe'), '2020-01-19', array['steps2','lose','pep1','pep2','steps1','chest2'], 5);
+select t.eq('+2 pas notés « jeu à gratter »', (select amount from zoralia.step_transactions where child_id = (select v from ctx where k='zoe') and type = 'scratch_steps' and description = 'Jeu à gratter' order by created_at limit 1), 2);
+select t.eq('+1 pépite notée « jeu à gratter »', (select sum(amount)::int from zoralia.points_transactions where child_id = (select v from ctx where k='zoe') and type = 'scratch_bonus'), 1);
+select t.eq('+2 dans le coffre famille', (select current_points from zoralia.family_treasures where family_id = (select v from ctx where k='famA')), 2);
+select t.eq('chaque gain a 1 chance sur 6 (6000 cartes)', (select bool_and(c between 800 and 1200) and count(*) = 6 from (
+  select f, count(*) c from (select (select array_agg(zoralia_private.dice_face(n) order by random()) from generate_series(0, 5) n where g > 0) [3] as f from generate_series(1, 6000) g) x group by f) y), true);
+delete from zoralia.children where display_name = 'zoé';
+update zoralia.family_treasures set current_points = (select pts from tw), status = (select st from tw) where family_id = (select v from ctx where k='famA');
+drop table tw; drop table ts;
+select t.login('aaaaaaaa-0000-0000-0000-000000000001');
+
 -- Codes d'accès : posés par le parent, jamais lisibles, vérifiés côté serveur
 select set_child_pin((select v from ctx where k='lea'), '1234');
 select t.eq('has_pin visible', (select has_pin from children where id = (select v from ctx where k='lea')), true);
@@ -255,6 +372,7 @@ select t.login('aaaaaaaa-0000-0000-0000-000000000001');
 
 -- Export / suppression
 select t.eq('export contient les pas', jsonb_array_length(export_family((select v from ctx where k='famA')) -> 'steps') > 0, true);
+select t.eq('export contient les cartes à gratter', export_family((select v from ctx where k='famA')) ? 'scratch_cards', true);
 select t.eq('export contient les enfants', jsonb_array_length(export_family((select v from ctx where k='famA')) -> 'children'), 2);
 select t.logout();
 
@@ -283,16 +401,17 @@ select t.eq('plus de coffres ouverts', (select count(*) from chest_claims), 0::b
 select t.eq('plus de missions réalisées', (select count(*) from mission_occurrences), 0::bigint);
 select t.eq('plus de demandes', (select count(*) from reward_redemptions), 0::bigint);
 select t.eq('plus de lancers de dé', (select count(*) from dice_rolls), 0::bigint);
+select t.eq('plus de cartes à gratter', (select count(*) from scratch_cards), 0::bigint);
 select t.eq('plus de badges', (select count(*) from child_badges), 0::bigint);
 select t.eq('soldes à zéro', (select sum(balance + steps)::int from child_wallet_summary), 0);
 select t.eq('trésor vidé et actif', (select current_points || status from family_treasures), '0active');
 select t.eq('les enfants restent', (select count(*) from children), 2::bigint);
-select t.eq('les missions restent', (select count(*) from missions), 26::bigint);
+select t.eq('les missions restent', (select count(*) from missions), 28::bigint);
 select t.eq('la boutique reste', (select count(*) > 0 from shop_rewards), true);
 select t.eq('on peut refaire la mission du jour', (select claim_mission((select v from ctx where k='m1'), (select v from ctx where k='lea')) is not null), true);
 select t.logout();
 select t.login('bbbbbbbb-0000-0000-0000-000000000002');
-select t.eq('le foyer B n''a pas été touché', (select count(*) from missions), 26::bigint);
+select t.eq('le foyer B n''a pas été touché', (select count(*) from missions), 28::bigint);
 select t.logout();
 select t.login('aaaaaaaa-0000-0000-0000-000000000001');
 

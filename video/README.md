@@ -1,6 +1,6 @@
 # Vidéo « Comment ça marche ? »
 
-Dessin animé de 59 secondes (renard Roux, univers aventurier) avec voix off française, musique et bruitages, joué dans l'appli
+Dessin animé d'une minute (renard Roux, univers aventurier) avec voix off française, musique et bruitages, joué dans l'appli
 (`src/ui/IntroVideo.tsx`) depuis la page des profils et l'accueil de chaque enfant. Résultat : `public/video/zoralia-aventure.mp4`
 (+ affiche `.jpg`). Pas de sous-titres, volontairement.
 

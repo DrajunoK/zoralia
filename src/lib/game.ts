@@ -115,18 +115,3 @@ export function isMissionAvailable(
       return true;
   }
 }
-
-export type MissionState = 'available' | 'claimed' | 'approved' | 'rejected' | 'unavailable';
-
-/** État d'une mission pour un enfant aujourd'hui. */
-export function missionState(
-  m: MissionLike,
-  assignedChildIds: string[],
-  childId: string,
-  day: string,
-  childOccurrences: OccurrenceLike[],
-): MissionState {
-  const today = childOccurrences.find((o) => o.due_date === day);
-  if (today) return today.status;
-  return isMissionAvailable(m, assignedChildIds, childId, day, childOccurrences) ? 'available' : 'unavailable';
-}

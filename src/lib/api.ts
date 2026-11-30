@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import type {
   Badge, Child, ChestClaim, ChildBadge, StepTransaction, Contribution, DiceRoll, DiceState, Family, FamilySettings, Mission, MissionChild,
-  Occurrence, Redemption, Reward, ThemeRow, Transaction, Treasure, Wallet,
+  Occurrence, Redemption, Reward, ThemeRow, Transaction, Treasure, Wallet, ScratchCard, ScratchState
 } from './types';
 
 function ok<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -21,9 +21,17 @@ export const api = {
   async wallets(f: string) { return ok(await supabase.from('child_wallet_summary').select('child_id,balance,steps').eq('family_id', f)) as Wallet[]; },
   async missions(f: string) { return ok(await supabase.from('missions').select('*').eq('family_id', f).order('created_at')) as Mission[]; },
   async missionChildren() { return ok(await supabase.from('mission_children').select('*')) as MissionChild[]; },
-  /** Réclamées (toutes dates) + occurrences depuis `since` (aujourd'hui et historique récent). */
+  /** Notes depuis `since` (+ anciennes demandes jamais tranchées + missions « une seule fois »), page par page : Supabase limite chaque réponse à 1000 lignes. */
   async occurrences(since: string) {
-    return ok(await supabase.from('mission_occurrences').select('*').or(`status.eq.claimed,due_date.gte.${since}`)) as Occurrence[];
+    const all: Occurrence[] = [];
+    for (let from = 0; ; from += 1000) {
+      const page = ok(await supabase.from('mission_occurrences').select('*').or(`status.eq.claimed,due_date.gte.${since}`)
+        .order('due_date', { ascending: false }).order('id').range(from, from + 999)) as Occurrence[];
+      all.push(...page);
+      if (page.length < 1000) break;
+    }
+    const once = ok(await supabase.from('mission_occurrences').select('*, missions!inner(recurrence)').eq('missions.recurrence->>type', 'once').lt('due_date', since)) as Occurrence[];
+    return [...all, ...once.filter((o) => !all.some((a) => a.id === o.id))];
   },
   async rewards(f: string) { return ok(await supabase.from('shop_rewards').select('*').eq('family_id', f).order('cost')) as Reward[]; },
   async redemptions(f: string) {
@@ -48,17 +56,17 @@ export const api = {
   // ── Mutations : RPC pour tout ce qui touche aux pépites ──
   createFamily: async (name: string, theme: string, timezone: string) =>
     ok(await supabase.rpc('create_family', { p_name: name, p_theme_slug: theme, p_timezone: timezone })) as string,
-  claimMission: async (mission: string, child: string) => ok(await supabase.rpc('claim_mission', { p_mission: mission, p_child: child })),
-  /** Valide plusieurs missions l'une après l'autre (le verrou de l'enfant les sérialise) ; s'arrête à la première erreur. */
-  approveMany: async (ids: string[]) => { for (const id of ids) ok(await supabase.rpc('approve_mission', { p_occurrence: id, p_note: null })); return ids.length; },
-  approveMission: async (occ: string, note?: string) => ok(await supabase.rpc('approve_mission', { p_occurrence: occ, p_note: note || null })),
-  rejectMission: async (occ: string, note?: string) => ok(await supabase.rpc('reject_mission', { p_occurrence: occ, p_note: note || null })),
-  recordMission: async (mission: string, child: string) => ok(await supabase.rpc('record_mission', { p_mission: mission, p_child: child })),
+  /** Note du parent : réussie, pas réussie, ou `null` pour effacer. Les pas sont ajustés par le serveur. */
+  reviewMission: async (mission: string, child: string, day: string, status: 'approved' | 'rejected' | null) =>
+    ok(await supabase.rpc('review_mission', { p_mission: mission, p_child: child, p_day: day, p_status: status })),
   requestReward: async (child: string, reward: string) => ok(await supabase.rpc('request_reward', { p_child: child, p_reward: reward })),
   approveReward: async (id: string) => ok(await supabase.rpc('approve_reward', { p_redemption: id })),
   rejectReward: async (id: string) => ok(await supabase.rpc('reject_reward', { p_redemption: id })),
   contribute: async (treasure: string, child: string, amount: number) =>
     ok(await supabase.rpc('contribute_to_treasure', { p_treasure: treasure, p_child: child, p_amount: amount })),
+  async scratchCards(f: string) { return ok(await supabase.from('scratch_cards').select('*').eq('family_id', f).order('scratched_at', { ascending: false }).limit(50)) as ScratchCard[]; },
+  async scratchState(childId: string) { return ok(await supabase.rpc('scratch_eligibility', { p_child: childId })) as ScratchState; },
+  playScratch: async (child: string, cell: number) => ok(await supabase.rpc('play_scratch', { p_child: child, p_cell: cell })) as Omit<ScratchCard, 'child_id' | 'scratched_at'>,
   rollDice: async (child: string) => ok(await supabase.rpc('roll_dice', { p_child: child })) as { id: string; result_key: DiceRoll['result_key']; result_payload: DiceRoll['result_payload'] },
   adjustSteps: async (child: string, amount: number, reason: string) =>
     ok(await supabase.rpc('parent_adjust_steps', { p_child: child, p_amount: amount, p_reason: reason })),

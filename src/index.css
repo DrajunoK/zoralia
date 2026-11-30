@@ -349,3 +349,41 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 /* univers par enfant */
 .welcome-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hero-bar .theme-chip { color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+
+/* notes des missions : choix du jour, de l'enfant, réussie / pas réussie */
+.daypick, .kidpick { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+.daypick button, .kidpick button { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 99px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--ink); background: #fff; box-shadow: var(--shadow-s); cursor: pointer; }
+.kidpick button { padding: 4px 16px 4px 6px; min-height: 48px; }
+.daypick button.on, .kidpick button.on { background: var(--ink); color: #fff; }
+.tally { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.mark { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; border-radius: 99px; padding: 3px 12px; font-weight: 700; font-size: .85rem; text-shadow: none; }
+.mark.ok { background: #dcf5e3; color: #1d6b35; } .mark.ko { background: #fde2e2; color: #a02828; } .mark.open { background: #eef0f4; color: #55506b; }
+.mission.rejected { opacity: 1; }
+.period > .list > li { border-left: 5px solid var(--c); padding-left: 10px; }
+.period-tag { display: inline-block; color: #fff; border-radius: 99px; padding: 0 8px; margin-right: 6px; font-size: .75rem; font-weight: 700; }
+.list > li.review { gap: 10px; }
+.list > li.review > .m-ic { flex: none; width: 36px; display: grid; place-items: center; font-size: 1.7rem; }
+.review-main { flex: 1; min-width: 0; display: grid; gap: 3px; } .review-main b { line-height: 1.2; } .review-main small { display: flex; align-items: center; gap: 8px; } .review-main .coins { font-size: .85rem; }
+.votes { display: flex; gap: 8px; flex: none; }
+.vote { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; border: 3px solid; background: #fff; cursor: pointer; }
+.vote.approved { border-color: #bfe6ca; color: #2a8a4a; } .vote.rejected { border-color: #f6caca; color: #c23b3b; }
+.vote.approved.on { background: #2a8a4a; border-color: #2a8a4a; color: #fff; } .vote.rejected.on { background: #c23b3b; border-color: #c23b3b; color: #fff; }
+.vote:disabled { cursor: default; } .vote:disabled:not(.on) { opacity: .55; }
+.all-ok { display: block; margin: 4px 0 4px auto; min-height: 40px; padding: 4px 16px; font-size: .9rem; }
+.card.weekly { border: 3px solid #a9cdf3; }
+.week-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 2px; font-size: 1rem; } .week-head small { color: var(--muted); font-weight: 600; }
+.center { text-align: center; }
+
+/* jeu à gratter */
+.dice-banner.scratch { background: #eef4ff; border-color: #a9cdf3; }
+.dice-banner.scratch.ready { background: linear-gradient(135deg, #8fd3ff, #c4a6ff); border-color: var(--ink); }
+.scratch-hint { text-align: center; font-weight: 700; font-size: 1.15rem; }
+.scratch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: 0 auto 10px; }
+.scratch-cell { position: relative; aspect-ratio: 6 / 5; display: grid; place-items: center; border-radius: 18px; border: 4px solid var(--ink); background: #fff; overflow: hidden; font: inherit; font-size: 2.4rem; font-weight: 800; color: var(--ink); }
+.scratch-cell.closed { background: linear-gradient(135deg, #b9bfcc, #eef0f5 50%, #a8aebd); } button.scratch-cell { cursor: pointer; } button.scratch-cell:disabled { cursor: default; }
+.scratch-cell.chosen { box-shadow: 0 0 0 4px var(--gold, #ffd23f); } .scratch-cell.other { opacity: .45; }
+.scratch-cell .dface { min-width: 0; height: auto; border: 0; box-shadow: none; background: none; }
+.scratch-cover { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+/* liste des missions du parent sur téléphone : pas et bouton empilés pour laisser la place au titre */
+@media (max-width: 480px) { .list > li > .admin-m + .row { flex: none; flex-direction: column; align-items: flex-end; gap: 6px; } .admin-m + .row .btn { min-height: 38px; padding: 4px 14px; font-size: .9rem; } .admin-m .m-ic.small { width: 30px; } }

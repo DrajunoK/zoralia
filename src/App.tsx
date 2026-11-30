@@ -6,6 +6,7 @@ import ChildMap from './pages/child/MapPage';
 import ChildShop from './pages/child/Shop';
 import ChildTreasure from './pages/child/Treasure';
 import ChildDice from './pages/child/Dice';
+import ChildScratch from './pages/child/Scratch';
 import ChildBadges from './pages/child/Badges';
 import ChildUniverse from './pages/child/Universe';
 import Login from './pages/Login';
@@ -13,6 +14,7 @@ import Onboarding from './pages/Onboarding';
 import Profiles from './pages/Profiles';
 import ParentLayout from './pages/parent/ParentLayout';
 import Dashboard from './pages/parent/Dashboard';
+import Validate from './pages/parent/Validate';
 import ChildrenAdmin from './pages/parent/ChildrenAdmin';
 import MissionsAdmin from './pages/parent/MissionsAdmin';
 import ShopAdmin from './pages/parent/ShopAdmin';
@@ -39,11 +41,13 @@ export default function App() {
           <Route path="boutique" element={<ChildShop />} />
           <Route path="tresor" element={<ChildTreasure />} />
           <Route path="de" element={<ChildDice />} />
+          <Route path="gratter" element={<ChildScratch />} />
           <Route path="badges" element={<ChildBadges />} />
           <Route path="univers" element={<ChildUniverse />} />
         </Route>
         <Route path="/parent" element={<ParentLayout />}>
-          <Route index element={<Dashboard />} />
+          <Route index element={<Validate />} />
+          <Route path="famille" element={<Dashboard />} />
           <Route path="enfants" element={<ChildrenAdmin />} />
           <Route path="missions" element={<MissionsAdmin />} />
           <Route path="boutique" element={<ShopAdmin />} />

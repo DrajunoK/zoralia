@@ -19,7 +19,7 @@ describe('journal d’activité', () => {
   ];
   const rows = buildActivity({ points, steps, rolls });
   it('montre chaque lancer, même « pas de chance », avec la mention Dé du destin', () => {
-    const dice = rows.filter((r) => r.dice);
+    const dice = rows.filter((r) => r.game === '🎲');
     expect(dice).toHaveLength(4);
     expect(dice.every((r) => r.label === 'Dé du destin')).toBe(true);
     expect(dice.find((r) => r.key === 'dr3')).toMatchObject({ amount: 0, unit: 'none', detail: 'Pas de chance' });
@@ -27,9 +27,17 @@ describe('journal d’activité', () => {
   });
   it('ne répète pas les gains du dé en double (une seule ligne par lancer)', () => {
     expect(rows).toHaveLength(2 + 4);   // 1 coffre + 1 mission + 4 lancers
-    expect(rows.filter((r) => !r.dice).map((r) => r.key).sort()).toEqual(['pp1', 'ss1']);
+    expect(rows.filter((r) => !r.game).map((r) => r.key).sort()).toEqual(['pp1', 'ss1']);
   });
   it('trie du plus récent au plus ancien', () => {
     expect(rows.map((r) => r.created_at)).toEqual([...rows.map((r) => r.created_at)].sort().reverse());
+  });
+  it('montre la carte à gratter une seule fois, et les corrections de mission', () => {
+    const out = buildActivity({
+      points: [{ id: 'p9', child_id: 'a', amount: 1, type: 'scratch_bonus', description: 'Jeu à gratter', created_at: at(9) }],
+      steps: [{ id: 's9', child_id: 'a', amount: -1, type: 'mission_correction', description: 'Mettre la table', created_at: at(8) }],
+      rolls: [], cards: [{ id: 'c1', child_id: 'a', week_end: '2026-11-29', cells: [], picked: 0, result_key: 'pep1', result_payload: { pepites: 1 }, scratched_at: at(9) }],
+    });
+    expect(out.map((r) => [r.label, r.amount, r.game])).toEqual([['Jeu à gratter', 1, '🎟️'], ['Correction', -1, null]]);
   });
 });

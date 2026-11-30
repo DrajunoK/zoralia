@@ -180,7 +180,7 @@ function drawFox(t, o) {
 /* tablette */
 const ROWS = [['🍽️', 'Mettre la table'], ['🪥', 'Je me brosse les dents'], ['🧸', 'Ranger ma chambre']];
 $('#rows').innerHTML = ROWS.map(([e, ti], i) => `<div class="row" id="row${i}"><div class="rowbg" id="rbg${i}"></div><div class="ic">${e}</div><div class="rt"><b>${ti}</b><span class="chip"><img src="../public/icons/pas.svg" alt="">+1</span></div><div id="act${i}"></div></div>`).join('');
-const BTN = '<span class="btn">J’ai terminé !</span>';
+const WAIT = '<span class="st">Pas encore notée</span>';
 
 /* carte : 3 rangées de 7 cases en serpentin */
 const COLS = 7, X0 = 170, DX = 156, ROWY = [585, 395, 215];
@@ -236,8 +236,8 @@ const flyPep = Array.from({ length: 5 }, (_, i) => { const e = Object.assign(doc
 /* boutique, défis */
 const SHOP = [['📺', '30 min de TV', 5], ['🎳', 'Bowling', 20], ['🛏️', 'Soirée pyjama avec un(e) ami(e)', 30]];
 $('#shopcards').innerHTML = SHOP.map(([e, ti, p], i) => `<div class="rcard" id="rc${i}"><div class="e">${e}</div><div>${ti}</div><span class="pr"><img src="../public/icons/pepite.svg" alt="">${p}</span></div>`).join('');
-const HEROES = [['🧘', 'Je maîtrise mes émotions', 3], ['🦁', 'Je suis courageux(se)', 3], ['✏️', 'Mes devoirs sans râler', 2], ['📚', 'Très bon travail à l’école', 5]];
-$('#tiles').innerHTML = HEROES.map(([e, ti, p], i) => `<div class="tile" id="ht${i}"><span class="pts"><img src="../public/icons/pas.svg" alt="">+${p}</span><span class="e">${e}</span><b>${ti}</b><span class="btn bt">Relever le défi</span></div>`).join('');
+const HEROES = [['🧘', 'Je maîtrise mes émotions', 3], ['🦁', 'Je suis courageux(se)', 3], ['🤝', 'Aider sans qu’on le demande', 3], ['🕊️', 'Gérer une dispute calmement', 3]];
+$('#tiles').innerHTML = HEROES.map(([e, ti, p], i) => `<div class="tile" id="ht${i}"><span class="pts"><img src="../public/icons/pas.svg" alt="">+${p}</span><span class="e">${e}</span><b>${ti}</b></div>`).join('');
 
 /* particules déterministes */
 const cx = $('#fxc').getContext('2d');
@@ -266,7 +266,7 @@ const SFX = [];
 const sfx = (t, type) => SFX.push({ t: +t.toFixed(3), type });
 sfx(at('intro', 'salut'), 'pop'); sfx(at('intro', 'bienvenue') - .2, 'whoosh'); sfx(at('intro', 'bienvenue'), 'tada'); burst(at('intro', 'bienvenue'), 640, 250, 36);
 ['table', 'dents', 'chambre'].forEach((c) => sfx(at('missions', c) - .1, 'pop'));
-sfx(at('valider', 'appuie') + .9, 'click'); sfx(at('valider', 'parents'), 'pop');
+sfx(at('valider', 'parents'), 'pop');
 { const tv = at('valider', 'valident') + .1; sfx(tv, 'ding'); burst(tv, 760, 296, 30); }
 sfx(at('pas', 'bravo'), 'tada'); burst(at('pas', 'bravo'), 640, 260, 40); sfx(at('pas', 'pas'), 'whoosh'); sfx(at('pas', 'pas') + .7, 'coin'); sfx(at('pas', 'case'), 'pop');
 sfx(at('carte', 'avance') - .1, 'whoosh'); for (let i = 0; i < 8; i++) sfx(at('carte') + .5 + i * ((S.carte.voice - .8) / 8), 'step');
@@ -280,7 +280,7 @@ sfx(at('jamais', 'jamais'), 'pop'); sfx(at('jamais', 'toi'), 'ding'); burst(at('
 sfx(at('fin', 'zoralia'), 'tada'); burst(at('fin', 'zoralia'), 640, 300, 60); burst(at('fin', 'aventure') + .2, 340, 200, 40); burst(at('fin', 'aventure') + .5, 940, 200, 40);
 window.SFX = SFX;
 
-const CHAPTERS = { intro: ['👋', 'Bienvenue'], missions: ['⚔️', 'Les missions'], valider: ['✅', 'Valider'], pas: ['👣', 'Les pas'], carte: ['🗺️', 'La carte'], coffre: ['🧰', 'Les coffres'], boutique: ['🎁', 'La boutique'], defis: ['🦸', 'Les défis'], jamais: ['💪', 'Toujours en avant'], fin: ['🌟', 'Zoralia'] };
+const CHAPTERS = { intro: ['👋', 'Bienvenue'], missions: ['⚔️', 'Les missions'], valider: ['✅', 'Les notes'], pas: ['👣', 'Les pas'], carte: ['🗺️', 'La carte'], coffre: ['🧰', 'Les coffres'], boutique: ['🎁', 'La boutique'], defis: ['🦸', 'Les défis'], jamais: ['💪', 'Toujours en avant'], fin: ['🌟', 'Zoralia'] };
 
 function seek(t) {
   drawBg(t);
@@ -319,16 +319,15 @@ function seek(t) {
     const enter = E.out(ramp(t, S.missions.start - .3, S.missions.start + .45)), exit = E.inOut(ramp(t, S.pas.end - .45, S.pas.end + .5));
     tf(tab, { x: (1 - enter) * 900 + exit * 900, r: (1 - enter) * 4 });
     ['table', 'dents', 'chambre'].forEach((c, i) => tf($('#row' + i), { s: Math.max(.001, E.back(ramp(t, at('missions', c) - .25, at('missions', c) + .25))), o: ramp(t, at('missions', c) - .25, at('missions', c) - .05) }));
-    const tClick = at('valider', 'appuie') + .9, tOk = at('valider', 'valident') + .1, act0 = $('#act0');
-    act0.innerHTML = t < tClick ? `<span class="btn" style="transform:scale(${t > tClick - .18 ? .9 : 1})">J’ai terminé !</span>` : t < tOk ? '<span class="st">⏳ À valider</span>' : '<span class="st ok">✅ Validée !</span>';
-    for (let i = 1; i < 3; i++) $('#act' + i).innerHTML = BTN;
+    const tOk = at('valider', 'valident') + .1;
+    $('#act0').innerHTML = t < tOk ? WAIT : '<span class="st ok">✅ Réussie</span>';
+    for (let i = 1; i < 3; i++) $('#act' + i).innerHTML = WAIT;
     $('#rbg0').style.opacity = ramp(t, tOk, tOk + .3);
     const done = t >= tOk ? 1 : 0; $('#cnt').textContent = done + ' / 3'; $('#gfill').style.width = (done / 3 * 100) + '%';
     const tFly = at('pas', 'pas') + .55; $('#n-steps').textContent = t >= tFly + .5 ? 1 : 0;
     tf($('#pill-steps'), { s: 1 + (t >= tFly + .5 && t < tFly + .9 ? .25 * Math.sin(ramp(t, tFly + .5, tFly + .9) * Math.PI) : 0) });
   }
-  const ptr = $('#pointer'), ptrOn = t > at('valider', 'quand') + .3 && t < at('valider', 'appuie') + 1.5; show(ptr, ptrOn);
-  if (ptrOn) { const k = E.inOut(ramp(t, at('valider', 'quand') + .3, at('valider', 'appuie') + .55)), press = t > at('valider', 'appuie') + .72 && t < at('valider', 'appuie') + 1.0 ? 1 : 0; tf(ptr, { x: lerp(1180, 1030, k), y: lerp(700, 290, k) + press * 10, s: 1 - press * .12, o: 1 - ramp(t, at('valider', 'appuie') + 1.2, at('valider', 'appuie') + 1.5) }); }
+  show($('#pointer'), false);
   const par = $('#parents'), parOn = t >= at('valider', 'parents') - .1 && t < S.valider.end + .1; show(par, parOn);
   if (parOn) tf(par, { s: Math.max(.001, E.back(ramp(t, at('valider', 'parents') - .1, at('valider', 'parents') + .4))), y: Math.sin(t * 4) * -6, o: 1 - ramp(t, S.valider.end - .2, S.valider.end + .1) });
   const bp = $('#bigplus'), bpOn = t >= at('pas', 'pas') + .55 && t < at('pas', 'pas') + 2.0; show(bp, bpOn); bp.textContent = '+1 pas';

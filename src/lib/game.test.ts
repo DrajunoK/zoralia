@@ -10,7 +10,6 @@ import {
   isoWeekday,
   localDate,
   mapCell,
-  missionState,
   nextCellAt,
   nextChest,
   territoryIndex,
@@ -108,10 +107,5 @@ describe('disponibilité des missions', () => {
     expect(isMissionAvailable(once, [], 'c1', '2026-03-02', [])).toBe(true);
     expect(isMissionAvailable(once, [], 'c1', '2026-03-05', [{ due_date: '2026-03-02', status: 'approved' }])).toBe(false);
     expect(isMissionAvailable(once, [], 'c1', '2026-03-05', [{ due_date: '2026-03-02', status: 'rejected' }])).toBe(true);
-  });
-  it('état du jour : une occurrence existante prime', () => {
-    expect(missionState(base, [], 'c1', '2026-03-02', [{ due_date: '2026-03-02', status: 'claimed' }])).toBe('claimed');
-    expect(missionState(base, [], 'c1', '2026-03-02', [{ due_date: '2026-03-01', status: 'approved' }])).toBe('available');
-    expect(missionState({ ...base, is_active: false }, [], 'c1', '2026-03-02', [])).toBe('unavailable');
   });
 });

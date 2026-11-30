@@ -28,18 +28,18 @@
     {
       "id": "valider",
       "gap": 0.5,
-      "text": "Quand tu as fini, appuie sur : J'ai terminé ! Papa ou maman vérifient, et valident ta mission.",
+      "text": "Fais tes missions, sans tablette ! Papa ou maman notent ensuite : réussie, ou pas réussie. Tu le verras sur ton profil.",
       "cues": {
-        "quand": "Quand tu as fini",
-        "appuie": "J'ai terminé",
+        "quand": "Fais tes missions",
         "parents": "Papa ou maman",
-        "valident": "valident ta mission"
+        "valident": "réussie",
+        "profil": "sur ton profil"
       }
     },
     {
       "id": "pas",
       "gap": 0.5,
-      "text": "Bravo ! Chaque mission validée te donne des pas. Un pas, c'est une case de plus sur la carte !",
+      "text": "Bravo ! Chaque mission réussie te donne des pas. Un pas, c'est une case de plus sur la carte !",
       "cues": {
         "bravo": "Bravo",
         "pas": "des pas",

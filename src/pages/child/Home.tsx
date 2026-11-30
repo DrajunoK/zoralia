@@ -7,11 +7,12 @@ import IntroVideoButton from '../../ui/IntroVideo';
 import DiceBanner from './DiceBanner';
 import Fellowship, { useFellowship } from './Fellowship';
 import MissionBoard from './MissionBoard';
-import WaitingBanner from './WaitingBanner';
+import ScratchBanner from './ScratchBanner';
+import WeeklyBlock from './WeeklyBlock';
 
 export default function Home() {
-  const { theme, settings } = useFamilyCtx();
-  const { child, balance, steps, cell, territory, chest, missionViews } = useChild();
+  const { theme, settings, today } = useFamilyCtx();
+  const { child, balance, steps, cell, territory, chest } = useChild();
   const rewards = useRewards();
   const treasure = useTreasure();
   const fellows = useFellowship(child?.id);
@@ -31,6 +32,7 @@ export default function Home() {
       </Card>
 
       <DiceBanner />
+      <ScratchBanner />
 
       <Card title="🗺️ Ma carte" action={<Link to="carte" className="link">Voir la carte</Link>}>
         <p>Case <b>{cell}</b> sur {MAP_CELLS} · {theme.territories[territory]}</p>
@@ -44,8 +46,8 @@ export default function Home() {
         ) : <p className="muted">Tous les coffres sont ouverts, bravo !</p>}
       </Card>
 
-      <WaitingBanner />
-      <MissionBoard views={missionViews} childId={child.id} />
+      <MissionBoard childId={child.id} day={today} />
+      <WeeklyBlock childId={child.id} />
 
       {fellows.length > 1 && (
         <Card title="👨‍👩‍👧 Les aventuriers" action={<Link to="carte" className="link">La carte</Link>}>

@@ -3,7 +3,7 @@ import { useFamilyCtx, useOccurrences, useRedemptions } from '../../state/family
 import { useLock } from '../../state/lock';
 
 const TABS = [
-  ['', '🏠 Famille'], ['enfants', '👧 Enfants'], ['missions', '⚔️ Missions'], ['boutique', '🎁 Boutique'],
+  ['', '✅ Noter'], ['famille', '🏠 Famille'], ['enfants', '👧 Enfants'], ['missions', '⚔️ Missions'], ['boutique', '🎁 Boutique'],
   ['tresor', '🏆 Trésor'], ['journal', '📜 Journal'], ['reglages', '⚙️ Réglages'],
 ] as const;
 
@@ -12,7 +12,11 @@ export default function ParentLayout() {
   const lock = useLock();
   const occurrences = useOccurrences();
   const redemptions = useRedemptions();
-  const waiting = (occurrences.data ?? []).filter((o) => o.status === 'claimed').length + (redemptions.data ?? []).filter((r) => r.status === 'requested').length;
+  // pastilles : anciennes demandes de missions à trancher, demandes de la boutique
+  const waiting: Record<string, number> = {
+    '': (occurrences.data ?? []).filter((o) => o.status === 'claimed').length,
+    famille: (redemptions.data ?? []).filter((r) => r.status === 'requested').length,
+  };
   if (!lock.parentOpen()) return <Navigate to="/profils" replace />;
   return (
     <div className="shell">
@@ -22,7 +26,7 @@ export default function ParentLayout() {
       </header>
       <nav className="tabs" aria-label="Navigation parent">
         {TABS.map(([to, label]) => (
-          <NavLink key={to} to={to} end={to === ''} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>{label}{to === '' && waiting > 0 && <b className="tab-dot" aria-label={`${waiting} en attente`}>{waiting}</b>}</NavLink>
+          <NavLink key={to} to={to} end={to === ''} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>{label}{waiting[to] > 0 && <b className="tab-dot" aria-label={`${waiting[to]} en attente`}>{waiting[to]}</b>}</NavLink>
         ))}
       </nav>
       <main className="page"><Outlet /></main>

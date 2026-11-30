@@ -33,5 +33,5 @@ export function unlockText(s: { eligible: boolean; rolled: boolean; progress: nu
   if (s.rolled) return 'Tu as déjà lancé le dé aujourd’hui. Reviens demain !';
   if (s.eligible) return 'Ton dé est prêt : lance-le !';
   const left = Math.max(0, s.threshold - s.progress);
-  return `Fais valider encore ${left} mission${left > 1 ? 's' : ''} aujourd’hui pour débloquer le dé (${Math.min(s.progress, s.threshold)} sur ${s.threshold}).`;
+  return `Réussis encore ${left} mission${left > 1 ? 's' : ''} aujourd’hui pour débloquer le dé (${Math.min(s.progress, s.threshold)} sur ${s.threshold}).`;
 }

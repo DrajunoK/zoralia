@@ -65,7 +65,7 @@ export const useWallets = () => useFamQuery('wallets', api.wallets);
 export const useMissions = () => useFamQuery('missions', api.missions);
 export const useMissionChildren = () => useFamQuery('mission-children', () => api.missionChildren());
 export const useOccurrences = () => useFamQuery('occurrences', (_f, today) => {
-  const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 90);
+  const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 21);
   return api.occurrences(d.toISOString().slice(0, 10));
 });
 export const useRewards = () => useFamQuery('rewards', api.rewards);
@@ -75,6 +75,7 @@ export const useChestClaims = () => useFamQuery('chest-claims', () => api.chestC
 export const useStepTransactions = () => useFamQuery('step-transactions', (f) => api.stepTransactions(f));
 export const useTransactions = () => useFamQuery('transactions', (f) => api.transactions(f));
 export const useDiceRolls = () => useFamQuery('dice-rolls', api.diceRolls);
+export const useScratchCards = () => useFamQuery('scratch-cards', api.scratchCards);
 export const useBadges = () => useQuery({ queryKey: ['badges'], queryFn: api.badges, staleTime: Infinity });
 export const useChildBadges = () => useFamQuery('child-badges', () => api.childBadges());
 
