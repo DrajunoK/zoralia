@@ -385,21 +385,22 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 .portals { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 18px 14px; margin: 0; padding: 0; list-style: none; }
 .portals > li { flex: 1 1 150px; max-width: 270px; animation: home-pop .7s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--n) * .16s + .45s); }
 .portal { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-.portal-arch { position: relative; display: block; aspect-ratio: 15 / 17; margin: 0 5px; overflow: hidden; border: 6px solid #fff; border-radius: 999px 999px 30px 30px; box-shadow: 0 0 0 5px var(--world), 0 16px 0 1px rgba(58,47,102,.2); transform: translateZ(0); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
-.portal-arch .world-scene { position: absolute; inset: 0; transition: transform .45s ease-in; transform-origin: 50% 70%; }
-.portal-avatar { position: absolute; left: 50%; bottom: 13%; translate: -50% 0; display: grid; justify-items: center; }
+.portal-door { position: relative; display: flex; flex-direction: column; margin: 0 5px; overflow: hidden; border: 6px solid #fff; border-radius: 150px 150px 30px 30px; background: var(--ground); box-shadow: 0 0 0 5px var(--world), 0 14px 26px rgba(58,47,102,.32); transform: translateZ(0); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.portal-view { position: relative; display: block; aspect-ratio: 1 / 1.02; }
+.portal-view > .world-scene { position: absolute; inset: 0; transition: transform .45s ease-in; transform-origin: 50% 70%; }
+.portal-avatar { position: absolute; left: 50%; bottom: 10%; translate: -50% 0; display: grid; justify-items: center; }
 .portal-avatar::after { content: ""; position: absolute; bottom: -9px; width: 74%; height: 12px; border-radius: 50%; background: rgba(30,20,60,.28); z-index: -1; animation: home-shadow 2.6s ease-in-out infinite; }
 .portal-avatar .avatar { animation: home-jump 2.6s ease-in-out infinite; box-shadow: 0 0 0 4px #fff inset, 0 0 0 3px var(--night); }
 .portals > li:nth-child(2n) .portal-avatar .avatar, .portals > li:nth-child(2n) .portal-avatar::after { animation-delay: -1.3s; }
-.portal-plate { position: relative; display: grid; justify-items: center; gap: 4px; margin: -22px 0 0; padding: 10px 6px 12px; border-radius: 24px; background: #fff; box-shadow: 0 7px 0 var(--world); }
+.portal-plate { position: relative; z-index: 1; flex: 1; display: grid; justify-items: center; align-content: center; gap: 4px; margin: -14px 7px 7px; padding: 8px 5px 10px; border-radius: 22px; background: rgba(255,255,255,.95); box-shadow: 0 4px 0 rgba(58,47,102,.18); transition: opacity .25s; }
 .portal-plate strong { font-size: 1.45rem; line-height: 1.15; overflow-wrap: anywhere; }
 .portal-plate .lock-ico { font-size: .9rem; }
 .portal-world { color: var(--world2); font-weight: 700; font-size: .85rem; line-height: 1.2; min-height: 2.4em; display: grid; align-items: center; }
-.portal-plate .counters { display: flex; justify-content: center; gap: 6px; } .portal-plate .coins { padding: 3px 9px; font-size: .95rem; background: color-mix(in srgb, var(--world) 14%, #fff); box-shadow: none; }
-.portal:hover .portal-arch, .portal:focus-visible .portal-arch { transform: translateY(-8px) rotate(-1.2deg) scale(1.025); }
+.portal-plate .counters { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; } .portal-plate .coins { padding: 3px 9px; font-size: .95rem; background: color-mix(in srgb, var(--world) 14%, #fff); box-shadow: none; }
+.portal:hover .portal-door, .portal:focus-visible .portal-door { transform: translateY(-8px) rotate(-1.2deg) scale(1.025); }
 .portal:hover .world-scene, .portal:focus-visible .world-scene { transform: scale(1.08); }
-.portal:active .portal-arch { transform: scale(.97); }
-.portal.diving .portal-arch { transform: scale(1.1); } .portal.diving .world-scene { transform: scale(2.6); } .portal.diving .portal-avatar { animation: home-dive .42s ease-in forwards; }
+.portal:active .portal-door { transform: scale(.97); }
+.portal.diving .portal-door { transform: scale(1.1); } .portal.diving .world-scene { transform: scale(2.8); } .portal.diving .portal-plate { opacity: 0; } .portal.diving .portal-avatar { animation: home-dive .42s ease-in forwards; }
 
 .isles { display: flex; justify-content: center; align-items: flex-start; gap: clamp(4px, 2.4vw, 26px); margin: 30px 0 28px; }
 .isle { flex: 0 1 116px; min-width: 0; padding: 6px 0; pointer-events: none; animation: home-float 3s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -.8s); }
@@ -453,7 +454,8 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
 @keyframes home-dive { to { transform: translateY(-40px) scale(.2); opacity: 0; } }
 @media (max-width: 600px) {
   .portals > li { flex: 0 1 calc(50% - 7px); } .portals > li:only-child { flex-basis: 78%; }
-  .portal-avatar { bottom: 12%; } .portal-avatar .avatar { zoom: .7; }
+  .portal-avatar { bottom: 10%; } .portal-avatar .avatar { zoom: .68; }
+  .portal-plate { margin: -12px 4px 4px; padding-inline: 2px; } .portal-plate .counters { gap: 4px; } .portal-plate .coins { padding: 2px 6px; gap: 3px; font-size: .85rem; }
   .portal-plate strong { font-size: 1.2rem; } .home-head p { font-size: 1rem; margin-bottom: 18px; }
 }
 
@@ -463,7 +465,7 @@ input[type=checkbox] { min-height: 0; width: 22px; height: 22px; accent-color: v
   .home-head { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 18px; }
   .home-logo { width: 54px; height: 54px; } .home-title { margin: 0 0 6px; font-size: clamp(2.2rem, 7vh, 3.6rem); }
   .home-head p { grid-column: 1 / -1; justify-self: center; margin-bottom: 14px; padding: 3px 16px; font-size: 1rem; }
-  .portals > li { max-width: clamp(170px, 31vh, 270px); }
+  .portals > li { max-width: clamp(170px, 34vh, 270px); }
   .portal-plate { gap: 1px; padding: 6px 6px 8px; } .portal-world { min-height: 1.4em; }
   .isles { margin: 16px 0 18px; } .isle { flex-basis: clamp(66px, 11vh, 104px); } .isle-rock { height: 2.4vh; margin-top: -1vh; }
 }

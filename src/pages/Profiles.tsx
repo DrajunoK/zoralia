@@ -89,15 +89,17 @@ export default function Profiles() {
             const w = wallets.data?.find((x) => x.child_id === c.id);
             return (
               <li key={c.id} style={{ '--n': i } as CSSProperties}>
-                <button type="button" className={`portal ${diving === c.id ? 'diving' : ''}`} style={{ '--world': world.accent, '--world2': world.vars['--second'] } as CSSProperties} onClick={() => pickChild(c)}>
-                  <span className="portal-arch">
-                    <WorldScene slug={world.slug} />
-                    <span className="portal-avatar"><Avatar avatar={c.avatar_key} color={c.color_key} size={92} /></span>
-                  </span>
-                  <span className="portal-plate">
-                    <strong>{c.display_name}{c.has_pin && <span className="lock-ico" role="img" aria-label="protégé par un code"> 🔒</span>}</strong>
-                    <span className="portal-world">{world.name}</span>
-                    <span className="counters"><Steps n={w?.steps ?? 0} /><Coins n={w?.balance ?? 0} /></span>
+                <button type="button" className={`portal ${diving === c.id ? 'diving' : ''}`} style={{ '--world': world.accent, '--world2': world.vars['--second'], '--ground': world.ground } as CSSProperties} onClick={() => pickChild(c)}>
+                  <span className="portal-door">
+                    <span className="portal-view">
+                      <WorldScene slug={world.slug} />
+                      <span className="portal-avatar"><Avatar avatar={c.avatar_key} color={c.color_key} size={92} /></span>
+                    </span>
+                    <span className="portal-plate">
+                      <strong>{c.display_name}{c.has_pin && <span className="lock-ico" role="img" aria-label="protégé par un code"> 🔒</span>}</strong>
+                      <span className="portal-world">{world.name}</span>
+                      <span className="counters"><Steps n={w?.steps ?? 0} /><Coins n={w?.balance ?? 0} /></span>
+                    </span>
                   </span>
                 </button>
               </li>

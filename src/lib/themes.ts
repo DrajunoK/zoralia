@@ -7,6 +7,8 @@ export interface Theme {
   heroEmoji: string;
   /** Couleur propre à l'univers, bien distincte des quatre autres (cadre de sa porte sur l'accueil). */
   accent: string;
+  /** Couleur du premier plan du décor (src/ui/WorldScene.tsx) : le sol se prolonge ainsi sous la plaque, dans la porte. */
+  ground: string;
   territories: [string, string, string, string, string];
   vars: Record<string, string>;
 }
@@ -20,6 +22,7 @@ export const THEMES: Theme[] = [
     tagline: 'Parchemin, blasons et coffres',
     heroEmoji: '🛡️',
     accent: '#35a46a',
+    ground: '#55b562',
     territories: ['Forêt des Premiers Pas', 'Rivière des Découvertes', 'Château du Foyer', 'Montagnes des Héros', 'Sommet des Légendes'],
     vars: { ...base, '--sky1': '#43b184', '--sky2': '#1b5e4b', '--primary': '#ff9f1c', '--primary-ink': '#3b2f1a', '--second': '#2f7d5b', '--soft': '#ffe7b0', '--hero': 'linear-gradient(120deg,#43b184,#ffd36e)' },
   },
@@ -29,6 +32,7 @@ export const THEMES: Theme[] = [
     tagline: 'Palais, jardins fleuris et cristaux',
     heroEmoji: '👑',
     accent: '#ff5fa8',
+    ground: '#f56bb3',
     territories: ['Jardins enchantés', 'Lac des souhaits', 'Palais', 'Nuages', 'Étoiles'],
     vars: { ...base, '--sky1': '#ff9ad5', '--sky2': '#8e6cf0', '--primary': '#ff5fa8', '--primary-ink': '#ffffff', '--second': '#8b5cf6', '--soft': '#ffd6f0', '--hero': 'linear-gradient(120deg,#ff9ad5,#9b8cf0)' },
   },
@@ -38,6 +42,7 @@ export const THEMES: Theme[] = [
     tagline: 'Carte marine, boussole et trésor',
     heroEmoji: '🏴‍☠️',
     accent: '#1ea7dc',
+    ground: '#16709f',
     territories: ['Port', 'Jungle', 'Crique', 'Île au trésor', 'Grand large'],
     vars: { ...base, '--sky1': '#52d0f5', '--sky2': '#1d4e89', '--primary': '#ff6b35', '--primary-ink': '#ffffff', '--second': '#0b7285', '--soft': '#ffe0a8', '--hero': 'linear-gradient(120deg,#52d0f5,#1d4e89)' },
   },
@@ -47,6 +52,7 @@ export const THEMES: Theme[] = [
     tagline: 'Planètes, fusées et étoiles',
     heroEmoji: '🚀',
     accent: '#7c5cf0',
+    ground: '#7d77b0',
     territories: ['Base', 'Lune', 'Planète rouge', 'Nébuleuse', 'Constellations'],
     vars: { ...base, '--sky1': '#6a55d8', '--sky2': '#1a1650', '--primary': '#ffd23f', '--primary-ink': '#2a2350', '--second': '#7c6cff', '--soft': '#d8ceff', '--hero': 'linear-gradient(120deg,#4b3fd1,#d84a8f)' },
   },
@@ -56,6 +62,7 @@ export const THEMES: Theme[] = [
     tagline: 'Vallée préhistorique, fougères et volcans',
     heroEmoji: '🦖',
     accent: '#ff8a2a',
+    ground: '#6bab38',
     territories: ['Camp', 'Jungle', 'Vallée', 'Volcan', 'Fossiles'],
     vars: { ...base, '--sky1': '#a6e04e', '--sky2': '#2f7d32', '--primary': '#ff7a2f', '--primary-ink': '#ffffff', '--second': '#3f8f2f', '--soft': '#ecf3b8', '--hero': 'linear-gradient(120deg,#a6e04e,#ff7a2f)' },
   },
