@@ -28,7 +28,7 @@ const rows: Record<string, unknown[]> = {
   family_settings: [{ family_id: FAMILY, dice_enabled: true, dice_quest_threshold: 10, treasure_enabled: true, approval_required: true, settings: {} }],
   children: [
     { id: LEA, family_id: FAMILY, display_name: 'Léa', avatar_key: 'fox', color_key: 'sun', is_active: true, has_pin: true },
-    { id: TOM, family_id: FAMILY, display_name: 'Tom', avatar_key: 'panda', color_key: 'sky', is_active: true, has_pin: false },
+    { id: TOM, family_id: FAMILY, display_name: 'Tom', avatar_key: 'panda', color_key: 'sky', is_active: true, has_pin: false, theme_id: U(103) },
     { id: MIA, family_id: FAMILY, display_name: 'Mia', avatar_key: 'unicorn', color_key: 'rose', is_active: true, has_pin: false, theme_id: U(101) },
   ],
   child_wallet_summary: [{ child_id: LEA, family_id: FAMILY, balance: 14, steps: 62 }, { child_id: TOM, family_id: FAMILY, balance: 5, steps: 62 }, { child_id: MIA, family_id: FAMILY, balance: 30, steps: 205 }],
